@@ -141,7 +141,7 @@ private fun DuramaxScanApp(context: Context) {
             },
             bottomBar = {
                 NavigationBar {
-                    listOf("Dashboard", "Connect", "Codes", "PID Lab", "Logger", "Customize").forEachIndexed { i, label ->
+                    listOf("Dashboard", "Connect", "Codes", "PID Lab", "Logger", "Settings").forEachIndexed { i, label ->
                         NavigationBarItem(
                             selected = selectedTab == i,
                             onClick = { selectedTab = i },
