@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
@@ -61,6 +62,13 @@ private fun DuramaxScanApp(context: Context) {
     var logging by remember { mutableStateOf(false) }
     var logText by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf(0) }
+    var accentRed by remember { mutableIntStateOf(0xFF.toInt()) }
+    var accentGreen by remember { mutableIntStateOf(0x3D) }
+    var accentBlue by remember { mutableIntStateOf(0x24) }
+    var showRpm by remember { mutableStateOf(true) }
+    var showSpeed by remember { mutableStateOf(true) }
+    var showCoolant by remember { mutableStateOf(true) }
+    var showVoltage by remember { mutableStateOf(true) }
 
     fun refreshDevices() {
         try {
@@ -109,7 +117,17 @@ private fun DuramaxScanApp(context: Context) {
 
     DisposableEffect(Unit) { onDispose { client.close() } }
 
-    MaterialTheme {
+    val customAccent = Color(
+        red = accentRed.coerceIn(0, 255),
+        green = accentGreen.coerceIn(0, 255),
+        blue = accentBlue.coerceIn(0, 255)
+    )
+    MaterialTheme(colorScheme = darkColorScheme(
+        primary = customAccent,
+        secondary = customAccent,
+        background = Color(0xFF101216),
+        surface = Color(0xFF1A1E24)
+    )) {
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -123,7 +141,7 @@ private fun DuramaxScanApp(context: Context) {
             },
             bottomBar = {
                 NavigationBar {
-                    listOf("Dashboard", "Connect", "Codes", "PID Lab", "Logger").forEachIndexed { i, label ->
+                    listOf("Dashboard", "Connect", "Codes", "PID Lab", "Logger", "Customize").forEachIndexed { i, label ->
                         NavigationBarItem(
                             selected = selectedTab == i,
                             onClick = { selectedTab = i },
@@ -141,13 +159,13 @@ private fun DuramaxScanApp(context: Context) {
                     0 -> {
                         Text("LIVE DASHBOARD", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MetricCard("Engine RPM", rpm, "rpm", Modifier.weight(1f))
-                            MetricCard("Vehicle speed", speed, "km/h", Modifier.weight(1f))
+                        if (showRpm || showSpeed) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (showRpm) MetricCard("Engine RPM", rpm, "rpm", Modifier.weight(1f))
+                            if (showSpeed) MetricCard("Vehicle speed", speed, "km/h", Modifier.weight(1f))
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MetricCard("Coolant", coolant, "°C", Modifier.weight(1f))
-                            MetricCard("Module voltage", voltage, "V", Modifier.weight(1f))
+                        if (showCoolant || showVoltage) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (showCoolant) MetricCard("Coolant", coolant, "°C", Modifier.weight(1f))
+                            if (showVoltage) MetricCard("Module voltage", voltage, "V", Modifier.weight(1f))
                         }
                         Spacer(Modifier.height(12.dp))
                         Button(
@@ -232,6 +250,24 @@ private fun DuramaxScanApp(context: Context) {
                         Text(if (logging) "Logging enabled" else "Logging paused")
                         Text("Rows in memory: ${logText.lineSequence().count { it.isNotBlank() }}")
                         Text("CSV export and log playback are planned next; this starter keeps data in memory only.")
+                    }
+                    5 -> {
+                        CustomizationPanel(
+                            red = accentRed,
+                            green = accentGreen,
+                            blue = accentBlue,
+                            onRedChange = { accentRed = it },
+                            onGreenChange = { accentGreen = it },
+                            onBlueChange = { accentBlue = it },
+                            showRpm = showRpm,
+                            showSpeed = showSpeed,
+                            showCoolant = showCoolant,
+                            showVoltage = showVoltage,
+                            onShowRpm = { showRpm = it },
+                            onShowSpeed = { showSpeed = it },
+                            onShowCoolant = { showCoolant = it },
+                            onShowVoltage = { showVoltage = it }
+                        )
                     }
                 }
             }
