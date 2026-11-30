@@ -40,8 +40,10 @@ fun CustomizationPanel(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("CUSTOMIZE YOUR DASHBOARD", style = MaterialTheme.typography.titleLarge)
-        Text("Accent color • RGB controls", style = MaterialTheme.typography.titleMedium)
+        Text("SETTINGS", style = MaterialTheme.typography.titleLarge)
+        Text("Appearance and dashboard preferences", style = MaterialTheme.typography.bodyMedium)
+        Text("APPEARANCE", style = MaterialTheme.typography.titleMedium)
+        Text("Accent color • RGB controls", style = MaterialTheme.typography.titleSmall)
         Text("Red: $red")
         Slider(value = red.toFloat(), onValueChange = { onRedChange(it.toInt()) }, valueRange = 0f..255f)
         Text("Green: $green")
@@ -49,7 +51,8 @@ fun CustomizationPanel(
         Text("Blue: $blue")
         Slider(value = blue.toFloat(), onValueChange = { onBlueChange(it.toInt()) }, valueRange = 0f..255f)
 
-        Text("DASHBOARD GAUGES", style = MaterialTheme.typography.titleMedium)
+        Text("DASHBOARD", style = MaterialTheme.typography.titleMedium)
+        Text("Visible gauges", style = MaterialTheme.typography.titleSmall)
         Text("Choose which live readings appear on the dashboard.")
         GaugeToggle("Engine RPM", showRpm, onShowRpm)
         GaugeToggle("Vehicle speed", showSpeed, onShowSpeed)
